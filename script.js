@@ -99,13 +99,55 @@ async function startReviews() {
 //   async function sendReview(review)
 // ---------------------------------------------------------------
 
+async function sendReview(review) {
+  const response = await fetch (API,{
+  method: "POST",
+  body: JSON.stringify(review),
+  });
+  if(!response.ok) {
+    throw new Error("HTTP " + response.status);
+  }
+  const reply = await response.json();
+  if(reply.result !== "success") {
+    throw new Error(reply.message || "The sheet didnt save the review. Please try again later.");
+  }
+
+}
 
 // ---------------------------------------------------------------
 // STEP 4: the form: check it, send it, then GET the list again
 //   async function postReview(event)
 // ---------------------------------------------------------------
 
+async function postReview(event) {
+  event.preventDefault();
+  const review = {
+    name: document.getElementById("name").value.trim(),
+    rating: document.getElementById('rating').value,
+    comment: document.getElementById("comment").value.trim(),
+  }
+  if(review.name === "" || review.comment === "") {
+    showMessage("Please fill in your name and comment.", "error");
+    return;
+  }
+  if(review.rating === 0) {
+     showMessage("Please select a rating.", "error");
+    return;
+}
+submitButton.disabled = true;
+showMessage("Sending your review...", "");
+try{
+  await sendReview(review);
+  showMessage("Thanks,!" + review.name + "! Your review is posted!", "success");
+  form.reset();
+  await startReviews();
+}catch(error) {
+  console.error(error);
+  showMessage("Sorry, we couldn't post your review. Please try again later.", "error");
+}
 
+submitButton.disabled = false;
+}
 // ---------------------------------------------------------------
 // Start it up (uncomment as we finish each step)
 // ---------------------------------------------------------------
